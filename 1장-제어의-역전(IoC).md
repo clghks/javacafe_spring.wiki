@@ -202,6 +202,7 @@ public class SingletonMain {
 	}
 }
 ```
+![alt text](https://github.com/clghks/javacafe_spring/blob/master/WikImage/image3.png "이미지3")
 
 ### 애플리케이션 컨텍스트를 사용할 때
 ```java
@@ -216,6 +217,7 @@ public class SingletonMain {
 	}
 }
 ```
+![alt text](https://github.com/clghks/javacafe_spring/blob/master/WikImage/image4.png "이미지4")
 
 ## 서버 애플리케이션과 싱글톤 
 * 스프링이 처음 설계됐던 대규모의 엔터프라이즈 서버환경은 많은 요청을 처리해야하는 높은 성능이 요구되는 환경이었다.
