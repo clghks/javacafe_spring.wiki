@@ -83,21 +83,16 @@ public class AppMain {
 * 빈(Bean)
 	* 빈 또는 빈 오브젝트는 스프링이 IoC 방식으로 관리하는 오브젝트라는 뜻이다. 
 	* 스프링이 직접 생성과 제어를 담당하는 오브젝트만을 빈이라고 부른다.
-
 * 빈 팩토리(Bean Factory)
 	* IoC를 담당하는 핵심 컨테이너를 가르킨다.
 	* 빈을 등록하고, 생성하고, 조회하고 돌려주고, 그외 부가적인 빈을 관리하는 기능을 담당한다. 
-
 * 애플리케이션 컨텍스트(Application Context)
 	* 빈 팩토리를 확장한 IoC 컨테이너다.
 	* 빈 팩토리라고 부를 때는 주로 빈의 생성과 제어의 관점에서 이야기하는 것이고, 애플리케이션 컨텍스트라고 할 때는 스프링이 제공하는 애플리케이션 지원 기능을 모두 포함해서 이야기하는 것 
-
 * 설정정보/설정 메타정보(Configuration metadata)
 	* IoC 컨테이너에 의해 관리되는 애플리케이션 오브젝트를 생성하고 구성할때 사용된다.
-
 * 컨테이너 또는 IoC 컨테이너
 	* 애플리케이션 컨텍스트나 빈 팩토리를 컨테이너 또는 IoC 컨테이너라고 하기도 한다.
-
 * 스프링 프레임워크 
 	* IoC 컨테이너, 애플리케이션 컨텍스트를 포함해서 스프링이 제공하는 모든 기능을 통틀어 말할때 사용한다. 
 
@@ -108,10 +103,31 @@ public class AppMain {
 ## userDao() 메소드를 두 번 호출해서 리턴되는 UserDao 오브젝트를 비교해보자.
 ### DaoFactory를 직접 사용할 때
 ```java
+public class SingletonMain {
+	public static void main(String[] args) {
+		DaoFactory daoFactory = new DaoFactory();
+		
+		UserDao userDao = daoFactory.userDao();
+		UserDao userDao1 = daoFactory.userDao();
+
+		System.out.println(userDao);
+		System.out.println(userDao1);
+	}
+}
 ```
 
-### 애플리케이션 컨텍스트를 사용할 떄
+### 애플리케이션 컨텍스트를 사용할 때
 ```java
+public class SingletonMain {
+	public static void main(String[] args) {
+		ApplicationContext context = new AnnotationConfigApplicationContext(DaoFactory.class);
+		UserDao userDao = context.getBean("userDao", UserDao.class);
+		UserDao userDao1 = context.getBean("userDao", UserDao.class);
+
+		System.out.println(userDao);
+		System.out.println(userDao1);
+	}
+}
 ```
 
 ## 서버 애플리케이션과 싱글톤 
@@ -127,6 +143,21 @@ public class AppMain {
 * 스태틱 팩토리 메소드 getInstance()를 만들고 최초로 호출되는 시점에 한번만 오브젝트가 만들어지게 된다. 또는 스태틱 필드의 초기값으로 미리 생성해둔다. 
 * 한번 오브젝트가 만들어지고 난 후에는 getInstance() 메소드를 통해 이미 만들어진 오브젝트를 넘겨준다. 
 ```java
+public class SingletonUserDao {
+	private static SingletonUserDao INSTANCE;
+
+	private SingletonUserDao(){
+		
+	}
+	
+	public static synchronized SingletonUserDao getInstance(){
+		if(INSTANCE == null){
+			INSTANCE = new SingletonUserDao();
+		}
+		
+		return INSTANCE;
+	}
+}
 ```
 
 ##### 싱글톤 패턴의 문제 
