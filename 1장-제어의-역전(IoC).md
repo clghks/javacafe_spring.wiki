@@ -1,3 +1,90 @@
+# 오브젝트 팩토리 
+## 테스트 코드의 관심사 분리하기
+* 지금까지의 리펙토링은 책임이나 관심사를 분리하는 것이였으므로 테스트 코드도 책임과 관심사를 분리하자
+* 분리시킬 기능을 담당할 클래스를 만들어 객체의 생성방법을 결정하고 만들어진 오브젝트를 돌려주도록 분리하자 (이런기능을 팩토리라고 부른다. 디자인패턴의 팩토리 메소드패턴이나 추상 팩토리 패턴 과는 다르다)
+
+```java
+public class DaoFactory {
+	public UserDao userDao(){
+		ConnectionMaker connectionMaker = new DConnectionMaker();
+		UserDao userDao = new UserDao(connectionMaker);
+		
+		return userDao;
+	}
+}
+```
+
+```java
+public class AppMain {
+	public static void main(String[] args) throws ClassNotFoundException, SQLException {
+		UserDao userDao = new DaoFactory().userDao();
+		
+		User user = new User();
+		user.setId("clghks");
+		user.setName("최치환");
+		user.setPassword("married");
+		
+		userDao.add(user);
+		
+		System.out.println(user.getId() + " 등록 성공");
+		
+		User user2 = userDao.get(user.getId());
+		System.out.println(user2.getName());
+	}
+}
+```
+
+## 오브젝트 팩토리의 활용
+* DaoFactory에 UserDao가 아닌 다른 DAO의 생성 기능을 넣으면 ConnectionMaker 구현클래스를 생성 부분에 코드가 중복된다.
+```java
+public class DaoFactory {
+	public UserDao userDao(){
+		ConnectionMaker connectionMaker = new DConnectionMaker();
+		UserDao userDao = new UserDao(connectionMaker);
+		
+		return userDao;
+	}
+	
+	public AccountDao accountDao(){
+		ConnectionMaker connectionMaker = new DConnectionMaker();
+		AccountDao accountDao = new AccountDao(connectionMaker);
+		
+		return accountDao;
+	}
+	
+	public MessageDao messageDao(){
+		ConnectionMaker connectionMaker = new DConnectionMaker();
+		MessageDao messageDao = new MessageDao(connectionMaker);
+		
+		return messageDao;
+	}
+}
+```
+
+* 중복문제를 해결하기 위해서 ConnectionMaker의 구현 클래스를 결정하고 오브젝트를 만드는 코드를 별도의 메소드로 뽑아내자
+```java
+public class DaoFactory {
+	public UserDao userDao(){
+		UserDao userDao = new UserDao(connectionMaker());		
+		return userDao;
+	}
+	
+	public AccountDao accountDao(){
+		AccountDao accountDao = new AccountDao(connectionMaker());		
+		return accountDao;
+	}
+	
+	public MessageDao messageDao(){
+		MessageDao messageDao = new MessageDao(connectionMaker());		
+		return messageDao;
+	}
+	
+	public ConnectionMaker connectionMaker(){
+		return new DConnectionMaker();
+	}
+}
+```
+
 # 제어권의 이전을 통한 제어관계 역전 
 ## 제어의 역전이란 프로그램의 제어흐름 구조가 뒤바뀌는 것이라고 설명할 수 있다. 
 
